@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>논산시 로케이션 지도</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#101820;
+    color:#fff;
+}
+header{
+    height:60px;
+    line-height:60px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    background:#1f2937;
+}
+#map{
+    width:100%;
+    height:calc(100vh - 60px);
+}
+.info-box{
+    position:absolute;
+    top:80px;
+    left:20px;
+    z-index:1000;
+    background:rgba(0,0,0,.75);
+    padding:14px;
+    border-radius:12px;
+    line-height:1.6;
+}
+button{
+    margin-top:10px;
+    padding:8px 12px;
+    border:none;
+    border-radius:8px;
+    background:#facc15;
+    cursor:pointer;
+    font-weight:bold;
+}
+button:hover{
+    background:#fde047;
+}
+</style>
+</head>
+
+<body>
+
+<header>충청남도 논산시 로케이션 지도</header>
+
+<div class="info-box">
+지도 범위는 <b>논산시</b>로 제한됩니다.<br>
+<button onclick="moveToMyLocation()">내 위치 확인</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+
+const nonsanCenter=[36.1871,127.0987];
+
+const nonsanBounds=[
+    [36.0500,126.9300],
+    [36.3300,127.2600]
+];
+
+const map=L.map("map",{
+    center:nonsanCenter,
+    zoom:13,
+    minZoom:11,
+    maxZoom:18,
+    maxBounds:nonsanBounds,
+    maxBoundsViscosity:1.0
+});
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:"© OpenStreetMap"
+}).addTo(map);
+
+L.marker(nonsanCenter)
+.addTo(map)
+.bindPopup("<b>논산시 중심</b>")
+.openPopup();
+
+L.circle(nonsanCenter,{
+    radius:6000,
+    color:"#2563eb",
+    fillColor:"#2563eb",
+    fillOpacity:0.15
+}).addTo(map);
+
+function moveToMyLocation(){
+
+    if(!navigator.geolocation){
+        alert("위치정보를 지원하지 않습니다.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(function(pos){
+
+        const lat=pos.coords.latitude;
+        const lng=pos.coords.longitude;
+
+        L.marker([lat,lng])
+        .addTo(map)
+        .bindPopup("현재 위치")
+        .openPopup();
+
+        map.setView([lat,lng],16);
+
+    },function(){
+
+        alert("위치 권한을 허용해주세요.");
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
